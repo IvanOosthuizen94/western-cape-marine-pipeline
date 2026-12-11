@@ -1,3 +1,6 @@
-requests
+cd /c/Fishing_App/western-cape-marine-pipeline
+cat << 'EOF' > requirements.txt
 azure-storage-blob
+requests
 dbt-databricks
+EOF
