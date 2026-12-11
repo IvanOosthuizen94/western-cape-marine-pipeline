@@ -1,0 +1,27 @@
+name: Daily Western Cape Marine Ingestion
+
+on:
+  schedule:
+    # Runs daily at 05:00 SAST (03:00 UTC) before early morning kayak launches
+    - cron: "0 3 * * *"
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Open-Meteo ingestion to ADLS Gen2
+        env:
+          AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
+        run: python ingestion/ingest_weather.py
