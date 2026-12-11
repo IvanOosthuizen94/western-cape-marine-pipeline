@@ -2,9 +2,9 @@ name: Daily Western Cape Marine Ingestion
 
 on:
   schedule:
-    # Runs daily at 05:00 SAST (03:00 UTC) before early morning kayak launches
+    # Runs daily at 05:00 SAST (03:00 UTC)
     - cron: "0 3 * * *"
-  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+  workflow_dispatch:
 
 jobs:
   ingest:
@@ -25,3 +25,14 @@ jobs:
         env:
           AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
         run: python ingestion/ingest_weather.py
+
+      - name: Trigger Databricks Silver Transformation Job
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_JOB_ID: ${{ secrets.DATABRICKS_JOB_ID }}
+        run: |
+          curl -f -X POST "$DATABRICKS_HOST/api/2.1/jobs/run-now" \
+            -H "Authorization: Bearer $DATABRICKS_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"job_id\": $DATABRICKS_JOB_ID}"
