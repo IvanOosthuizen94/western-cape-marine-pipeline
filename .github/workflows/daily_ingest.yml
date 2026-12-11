@@ -36,3 +36,33 @@ jobs:
             -H "Authorization: Bearer $DATABRICKS_TOKEN" \
             -H "Content-Type: application/json" \
             -d "{\"job_id\": $DATABRICKS_JOB_ID}"
+
+      - name: Wait for Databricks Silver job to finish
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_JOB_ID: ${{ secrets.DATABRICKS_JOB_ID }}
+        run: |
+          CLEAN_HOST=$(echo "$DATABRICKS_HOST" | sed -E 's/^\[([^]]+)\].*/\1/' | tr -d '[]"' | xargs)
+          CLEAN_HOST="${CLEAN_HOST%/}"
+          RUN_ID=$(curl -g -s -f -X POST "$CLEAN_HOST/api/2.1/jobs/run-now" \
+            -H "Authorization: Bearer $DATABRICKS_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"job_id\": $DATABRICKS_JOB_ID}" | python -c "import sys, json; print(json.load(sys.stdin)['run_id'])")
+          echo "Triggered Databricks Run ID: $RUN_ID"
+          while true; do
+            STATE=$(curl -g -s -f -H "Authorization: Bearer $DATABRICKS_TOKEN" \
+              "$CLEAN_HOST/api/2.1/jobs/runs/get?run_id=$RUN_ID" | python -c "import sys, json; s=json.load(sys.stdin)['state']; print(s['life_cycle_state'], s.get('result_state',''))")
+            echo "Status: $STATE"
+            if [[ "$STATE" == *"TERMINATED SUCCESS"* ]]; then break; fi
+            if [[ "$STATE" == *"FAILED"* || "$STATE" == *"CANCELED"* ]]; then exit 1; fi
+            sleep 15
+          done
+
+      - name: Run dbt Gold models and data tests
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        working-directory: dbt_marine
+        run: |
+          dbt run --profiles-dir .
+          dbt test --profiles-dir .

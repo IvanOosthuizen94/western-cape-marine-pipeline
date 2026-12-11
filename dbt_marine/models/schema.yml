@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: dim_launch_spots
+    columns:
+      - name: spot_id
+        data_tests:
+          - unique
+          - not_null
+      - name: latitude
+        data_tests:
+          - not_null
+      - name: longitude
+        data_tests:
+          - not_null
+
+  - name: fct_marine_forecasts
+    columns:
+      - name: forecast_sk
+        data_tests:
+          - unique
+          - not_null
+      - name: spot_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_launch_spots')
+                field: spot_id
+      - name: kayak_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['GO - Ideal', 'CAUTION - Marginal', 'NO-GO - Unsafe']

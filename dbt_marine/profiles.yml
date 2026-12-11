@@ -1,0 +1,11 @@
+cape_marine:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      catalog: workspace
+      schema: default
+      host: dbc-4cb9959c-3d04.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/7addac8f74eaa5c8
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      threads: 4

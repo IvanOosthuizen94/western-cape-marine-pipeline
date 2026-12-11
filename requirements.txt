@@ -1,2 +1,3 @@
 requests
 azure-storage-blob
+dbt-databricks

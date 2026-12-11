@@ -1,0 +1,12 @@
+name: 'cape_marine'
+version: '1.0.0'
+config-version: 2
+
+profile: 'cape_marine'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  cape_marine:
+    +materialized: table
