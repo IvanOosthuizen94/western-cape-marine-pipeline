@@ -1,3 +1,11 @@
 azure-storage-blob
 requests
 dbt-databricks
+streamlit
+folium
+streamlit-folium
+plotly
+pandas
+pyarrow
+databricks-sql-connector
+python-dotenv
