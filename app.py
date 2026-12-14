@@ -225,6 +225,22 @@ def build_western_cape_map(current_df: pd.DataFrame) -> folium.Map:
     for _, row in current_df.iterrows():
         status = row["kayak_status"]
         style = STATUS_STYLES.get(status, STATUS_STYLES["CAUTION - Marginal"])
+        reason = row.get("status_reason")
+
+        reason_html = ""
+        if status != "GO - Ideal" and pd.notna(reason) and str(reason).strip():
+            reason_html = f"""
+            <div style="
+                font-size:10px;
+                margin-top:4px;
+                padding-top:3px;
+                border-top:1px solid rgba(255,255,255,0.28);
+                font-weight:600;
+                color:#fef3c7;
+            ">
+                ⚠️ {reason}
+            </div>
+            """
 
         folium.CircleMarker(
             location=[row["latitude"], row["longitude"]],
@@ -246,7 +262,7 @@ def build_western_cape_map(current_df: pd.DataFrame) -> folium.Map:
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-            width: 196px;
+            width: 204px;
             cursor: pointer;
             line-height: 1.25;
         ">
@@ -264,6 +280,7 @@ def build_western_cape_map(current_df: pd.DataFrame) -> folium.Map:
             <div style="font-size:11px; margin-top:2px; opacity:0.96;">
                 💨 {row['wind_speed_kmh']:.0f} km/h {row['wind_compass']}
             </div>
+            {reason_html}
         </div>
         """
 
@@ -271,8 +288,8 @@ def build_western_cape_map(current_df: pd.DataFrame) -> folium.Map:
             location=[row["latitude"], row["longitude"]],
             tooltip=row["spot_id"],
             icon=folium.DivIcon(
-                icon_size=(200, 66),
-                icon_anchor=(-10, 33),
+                icon_size=(208, 88),
+                icon_anchor=(-10, 36),
                 html=card_html,
             ),
         ).add_to(m)
