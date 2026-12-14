@@ -11,9 +11,13 @@ An end-to-end automated data engineering pipeline and interactive web applicatio
 
 ## Dashboard Preview
 
-| Western Cape Launch Map & Live Status Badges | Spot Drill-Down & Hourly Marine Forecast |
+| Western Cape Map & Live Status Badges | KPI Summary, Launch Window & Swell Forecast |
 | :---: | :---: |
-| ![Western Cape Map](assets/map_overview.png) | ![Spot Drill-Down](assets/spot_drilldown.png) |
+| ![Western Cape Map](assets/map_overview.png) | ![KPIs and Swell Forecast](assets/spot_drilldown_1.png) |
+
+| Hourly Wind Speed & Direction | Temperature Trends & Hourly Breakdown |
+| :---: | :---: |
+| ![Hourly Wind Forecast](assets/spot_drilldown_2.png) | ![Temperature and Hourly Table](assets/spot_drilldown_3.png) |
 
 ---
 
