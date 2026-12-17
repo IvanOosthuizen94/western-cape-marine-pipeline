@@ -2,9 +2,12 @@ name: Daily Western Cape Marine Ingestion
 
 on:
   schedule:
-    # Runs daily at 05:00 SAST (03:00 UTC)
-    - cron: "0 3 * * *"
+    # Runs daily at 05:17 SAST (03:17 UTC) to avoid top-of-the-hour queue delays
+    - cron: "17 3 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   ingest:
@@ -57,3 +60,20 @@ jobs:
         run: |
           dbt run --profiles-dir .
           dbt test --profiles-dir .
+
+      - name: Export Gold snapshot for Streamlit dashboard
+        env:
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+        run: python scripts/export_gold_snapshot.py
+
+      - name: Commit updated Gold Parquet files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/*.parquet
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update daily Gold marine forecast snapshot"
+            git push
+          else
+            echo "No changes in Gold snapshot."
+          fi
