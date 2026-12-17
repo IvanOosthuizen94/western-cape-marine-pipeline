@@ -19,7 +19,7 @@ def fetch_spot_data(spot: dict) -> dict:
         "longitude": spot["lon"],
         "hourly": "wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,sea_surface_temperature",
         "timezone": "Africa/Johannesburg",
-        "forecast_days": 3,
+        "forecast_days": 6,
     }
 
     weather_url = "https://api.open-meteo.com/v1/forecast"
@@ -29,7 +29,7 @@ def fetch_spot_data(spot: dict) -> dict:
         "hourly": "wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability,temperature_2m",
         "wind_speed_unit": "kn",
         "timezone": "Africa/Johannesburg",
-        "forecast_days": 3,
+        "forecast_days": 6,
     }
 
     marine_resp = requests.get(marine_url, params=marine_params, timeout=30)
